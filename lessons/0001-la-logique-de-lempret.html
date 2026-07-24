@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leçon 1 : La logique de l'emprunt en JavaScript</title>
+  <link rel="stylesheet" href="../assets/lesson.css">
+</head>
+<body>
+
+  <h1>Leçon 1 : La logique de l'emprunt</h1>
+  <p class="meta">
+    <a href="../MISSION.md">Mission</a> &middot;
+    <a href="../reference/0001-lecteur-de-conditions.html">Réf: Conditions</a> &middot;
+    <a href="../RESOURCES.md">Ressources</a>
+  </p>
+
+  <p>
+    Dans le projet <strong>Age Calculator</strong>, la fonction <code>calculateAge</code> calcule
+    l'âge exact entre deux dates. Le problème : on ne peut pas simplement soustraire les jours,
+    les mois et les années. Parfois, le résultat est négatif. C'est là qu'intervient
+    <strong>l'emprunt</strong>.
+  </p>
+
+  <!-- ======================== PROBLÈME ======================== -->
+  <h2>1. Le problème</h2>
+
+  <p>Voici le début de la fonction — la soustraction naïve :</p>
+
+<pre><code>let years  = today.getFullYear() - birthDate.getFullYear();
+let months = today.getMonth() - birthDate.getMonth();
+let days   = today.getDate() - birthDate.getDate();</code></pre>
+
+  <p>
+    Prenons un exemple concret. Aujourd'hui nous sommes le <strong>21 mars 2026</strong>.
+    La date de naissance est le <strong>24 janvier 2026</strong>.
+  </p>
+
+  <div class="trace">
+    <div class="step"><span class="var">years</span>  = 2026 − 2026 = <strong>0</strong> &nbsp; ✅ pas de problème</div>
+    <div class="step"><span class="var">months</span> = 3 − 1 = <strong>2</strong> &nbsp; ✅ pas de problème</div>
+    <div class="step highlight"><span class="var">days</span> = 21 − 24 = <strong>−3</strong> &nbsp; ❌ NÉGATIF !</div>
+  </div>
+
+  <p>
+    Le <code>−3</code> signifie : le 24 du mois de naissance n'est pas encore arrivé
+    dans le mois actuel. On n'a pas « complété » ce mois-là.
+  </p>
+
+  <div class="tip">
+    <strong>💡 Règle :</strong> Si le résultat est négatif, ça veut dire qu'on a besoin
+    de <em>remonter dans le temps</em> d'un cran — emprunter au mois précédent.
+  </div>
+
+  <!-- ======================== L'ANALOGIE ======================== -->
+  <h2>2. L'analogie : l'horloge</h2>
+
+  <p>
+    Vous savez déjà emprunter sans le savoir. Regardez une horloge :
+  </p>
+
+  <p>
+    Il est <strong>2h15</strong>. Vous voulez soustraire <strong>30 minutes</strong>.
+  </p>
+
+  <div class="trace">
+    <div class="step">15 − 30 = <strong>−15 minutes</strong> &nbsp; ❌ négatif</div>
+    <div class="step highlight">→ On emprunte <strong>1 heure</strong> (= 60 minutes)</div>
+    <div class="step">−15 + 60 = <strong>45 minutes</strong> &nbsp; ✅</div>
+    <div class="step">2h − 1h = <strong>1h</strong></div>
+    <div class="step"><strong>Résultat : 1h45</strong></div>
+  </div>
+
+  <p>
+    En JavaScript, c'est la même idée, mais au lieu d'emprunter 60 minutes,
+    on emprunte <strong>un mois</strong>. Et au lieu de 60, on ajoute le
+    <strong>nombre de jours du mois qu'on emprunte</strong> — parce que les mois
+    n'ont pas tous la même longueur.
+  </p>
+
+  <!-- ======================== LE CODE ======================== -->
+  <h2>3. Le code, pas à pas</h2>
+
+  <p>
+    Voici le bloc de code qui gère l'emprunt des jours. On va le lire
+    ligne par ligne :
+  </p>
+
+<pre><code>if (days < 0) {
+  months--;
+  const prevMonth = new Date(today.getFullYear(), today.getMonth(), 0);
+  days += prevMonth.getDate();
+}</code></pre>
+
+  <h3>Ligne 1 : <code>if (days < 0)</code></h3>
+  <p>
+    On vérifie : est-ce que le résultat de la soustraction des jours est négatif ?
+    Si oui, on a besoin d'emprunter. Si non, on passe.
+  </p>
+
+  <h3>Ligne 2 : <code>months--</code></h3>
+  <p>
+    Le <code>--</code> signifie « retire 1 à cette variable ». C'est l'emprunt :
+    on retire un mois du compteur pour le « donner » aux jours.
+  </p>
+
+  <div class="trace">
+    <div class="step"><span class="var">months</span> était <strong>2</strong></div>
+    <div class="step highlight"><span class="var">months--</span> → maintenant <span class="var">months</span> = <strong>1</strong></div>
+  </div>
+
+  <h3>Ligne 3 : <code>new Date(today.getFullYear(), today.getMonth(), 0)</code></h3>
+  <p>
+    C'est la ligne la plus subtile. On crée une date avec le <strong>jour 0</strong>.
+    En JavaScript, le jour 0 du mois M = <strong>le dernier jour du mois M−1</strong>.
+  </p>
+
+  <p>
+    Aujourd'hui = 21 mars 2026. Donc :
+  </p>
+
+<pre><code>new Date(2026, 3, 0)
+// 3 = mars (0=jan, 1=fév, 2=mar, 3=avr... non !)
+// En fait : mars = index 2 dans JavaScript
+// new Date(2026, 2, 0) = jour 0 de mars = dernier jour de février</code></pre>
+
+  <div class="tip">
+    <strong>💡 Astuce :</strong> <code>new Date(année, mois, 0)</code> retourne toujours
+    le <strong>dernier jour du mois précédent</strong>. C'est une raccourci de JavaScript.
+    Février 2026 a 28 jours → <code>getDate()</code> retourne 28.
+  </div>
+
+  <h3>Ligne 4 : <code>days += prevMonth.getDate()</code></h3>
+  <p>
+    Le <code>+=</code> signifie « ajoute cette valeur à la variable existante ».
+    C'est comme écrire <code>days = days + prevMonth.getDate()</code>.
+  </p>
+
+  <div class="trace">
+    <div class="step"><span class="var">days</span> était <strong>−3</strong></div>
+    <div class="step"><span class="var">prevMonth.getDate()</span> = <strong>28</strong> (dernier jour de février 2026)</div>
+    <div class="step highlight"><span class="var">days += 28</span> → <span class="var">days</span> = −3 + 28 = <strong>25</strong></div>
+  </div>
+
+  <!-- ======================== TRACE COMPLÈTE ======================== -->
+  <h2>4. Trace complète — Exemple 1</h2>
+
+  <p>
+    <strong>Aujourd'hui :</strong> 21 mars 2026<br>
+    <strong>Naissance :</strong> 24 janvier 2026
+  </p>
+
+  <div class="trace">
+    <div class="step"><strong>Étape 1 — Soustraction naïve</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">years</span>  = 2026 − 2026 = <strong>0</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">months</span> = 3 − 1 = <strong>2</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">days</span>   = 21 − 24 = <strong>−3</strong></div>
+
+    <div class="step highlight"><strong>Étape 2 — days est négatif → emprunt</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">months--</span> → 2 − 1 = <strong>1</strong></div>
+    <div class="step" style="padding-left: 2rem;">prevMonth = dernier jour de février = <strong>28</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">days</span> = −3 + 28 = <strong>25</strong></div>
+
+    <div class="step"><strong>Étape 3 — months est négatif ?</strong></div>
+    <div class="step" style="padding-left: 2rem;">months = 1 → <strong>pas négatif</strong>, on ne fait rien</div>
+
+    <div class="step highlight"><strong>Résultat : 0 ans, 1 mois, 25 jours</strong></div>
+  </div>
+
+  <p><strong>Vérification :</strong></p>
+  <ul>
+    <li>Du 24 jan au 24 fév = 1 mois ✅</li>
+    <li>Du 24 fév au 21 mars = 25 jours ✅</li>
+  </ul>
+
+  <!-- ======================== TRACE 2 ======================== -->
+  <h2>5. Trace complète — Exemple 2</h2>
+
+  <p>
+    <strong>Aujourd'hui :</strong> 21 mars 2026<br>
+    <strong>Naissance :</strong> 24 septembre 2024
+  </p>
+
+  <div class="trace">
+    <div class="step"><strong>Étape 1 — Soustraction naïve</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">years</span>  = 2026 − 2024 = <strong>2</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">months</span> = 3 − 9 = <strong>−6</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">days</span>   = 21 − 24 = <strong>−3</strong></div>
+
+    <div class="step highlight"><strong>Étape 2 — days est négatif → emprunt d'abord</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">months--</span> → −6 − 1 = <strong>−7</strong></div>
+    <div class="step" style="padding-left: 2rem;">prevMonth = dernier jour de février = <strong>28</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">days</span> = −3 + 28 = <strong>25</strong></div>
+
+    <div class="step highlight"><strong>Étape 3 — months est encore négatif → emprunt une 2e fois</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">years--</span> → 2 − 1 = <strong>1</strong></div>
+    <div class="step" style="padding-left: 2rem;"><span class="var">months += 12</span> → −7 + 12 = <strong>5</strong></div>
+
+    <div class="step highlight"><strong>Résultat : 1 an, 5 mois, 25 jours</strong></div>
+  </div>
+
+  <p><strong>Vérification :</strong></p>
+  <ul>
+    <li>Du 24 sept 2024 au 24 sept 2025 = 1 an ✅</li>
+    <li>Du 24 sept 2025 au 24 fév 2026 = 5 mois ✅</li>
+    <li>Du 24 fév au 21 mars 2026 = 25 jours ✅</li>
+  </ul>
+
+  <!-- ======================== ORDRE ======================== -->
+  <h2>6. Pourquoi d'abord les jours, ensuite les mois ?</h2>
+
+  <p>
+    Regardez l'ordre dans le code : on traite les jours <strong>avant</strong> les mois.
+    C'est volontaire.
+  </p>
+
+  <p>
+    Quand on emprunte un mois pour les jours, ça modifie la variable <code>months</code>
+    (elle diminue de 1). Ça peut la rendre négative même si elle ne l'était pas.
+    Donc on doit vérifier les mois <strong>après</strong> avoir géré les jours.
+  </p>
+
+  <div class="trace">
+    <div class="step">Si on vérifiait les mois <strong>avant</strong> les jours :</div>
+    <div class="step" style="padding-left: 2rem;">months = −6 → on emprunte une année → months = 6</div>
+    <div class="step" style="padding-left: 2rem;">Puis on traite les jours → months-- → months = 5</div>
+    <div class="step" style="padding-left: 2rem;">Résultat : <strong>1 an, 5 mois, 25 jours</strong> ✅</div>
+    <div class="step" style="padding-left: 2rem;margin-top:0.5rem;">Mais imaginez months = 0 et days = −3 :</div>
+    <div class="step" style="padding-left: 2rem;">Si on vérifiait les mois en premier → months = 0, pas négatif → rien</div>
+    <div class="step" style="padding-left: 2rem;">Puis days négatif → months-- → months = <strong>−1</strong></div>
+    <div class="step" style="padding-left: 2rem;">→ On n'a <strong>jamais vérifié</strong> que months est devenu −1 !</div>
+  </div>
+
+  <div class="tip">
+    <strong>💡 Règle :</strong> Traitez les unités les plus petites (jours) avant les plus
+    grandes (mois, années). Parce que l'emprunt des petites unités peut affecter les grandes.
+  </div>
+
+  <!-- ======================== QUIZ ======================== -->
+  <h2>Quiz</h2>
+
+  <div class="quiz">
+    <h3>Question 1</h3>
+    <p>
+      Aujourd'hui : <strong>15 avril 2026</strong>. Naissance : <strong>10 mars 2026</strong>.<br>
+      La soustraction naïve donne : <code>days = 15 − 10 = 5</code>.<br>
+      Faut-il emprunter ? <strong>oui</strong> ou <strong>non</strong> ?
+    </p>
+    <input type="text" id="q1" placeholder="?">
+    <button onclick="checkQ1()">Vérifier</button>
+    <div class="feedback" id="q1-feedback"></div>
+  </div>
+
+  <div class="quiz">
+    <h3>Question 2</h3>
+    <p>
+      Aujourd'hui : <strong>5 janvier 2026</strong>. Naissance : <strong>28 décembre 2025</strong>.<br>
+      La soustraction naïve donne : <code>days = 5 − 28 = −23</code>.<br>
+      On emprunte. Le mois précédent (décembre 2025) a <strong>combien</strong> de jours ?
+    </p>
+    <input type="text" id="q2" placeholder="?">
+    <button onclick="checkQ2()">Vérifier</button>
+    <div class="feedback" id="q2-feedback"></div>
+  </div>
+
+  <div class="quiz">
+    <h3>Question 3</h3>
+    <p>
+      <code>new Date(2026, 1, 0).getDate()</code><br>
+      Quel nombre retourne-t-il ? (Rappel : 1 = février en JavaScript)
+    </p>
+    <input type="text" id="q3" placeholder="?">
+    <button onclick="checkQ3()">Vérifier</button>
+    <div class="feedback" id="q3-feedback"></div>
+  </div>
+
+  <hr>
+
+  <p>
+    Des questions ? Demande à ton agent — c'est ton prof.
+  </p>
+
+  <footer>
+    <a href="../reference/0001-lecteur-de-conditions.html">Réf: Conditions</a> &middot;
+    <a href="../RESOURCES.md">Ressources</a> &middot;
+    <a href="../MISSION.md">Mission</a>
+  </footer>
+
+  <script>
+    function checkQ1() {
+      const v = document.getElementById('q1').value.trim().toLowerCase();
+      const fb = document.getElementById('q1-feedback');
+      if (v === 'non' || v === 'non.' || v === 'non !') {
+        fb.textContent = '✅ Correct ! days = 5, c\'est positif → pas besoin d\'emprunter.';
+        fb.className = 'feedback correct';
+      } else {
+        fb.textContent = '❌ Réessaie. Le résultat est 5. Est-ce négatif ?';
+        fb.className = 'feedback wrong';
+      }
+    }
+
+    function checkQ2() {
+      const v = document.getElementById('q2').value.trim();
+      const fb = document.getElementById('q2-feedback');
+      if (v === '31') {
+        fb.textContent = '✅ Correct ! Décembre a 31 jours. Donc days = −23 + 31 = 8.';
+        fb.className = 'feedback correct';
+      } else {
+        fb.textContent = '❌ Réessaie. Décembre a combien de jours ?';
+        fb.className = 'feedback wrong';
+      }
+    }
+
+    function checkQ3() {
+      const v = document.getElementById('q3').value.trim();
+      const fb = document.getElementById('q3-feedback');
+      if (v === '31') {
+        fb.textContent = '✅ Correct ! new Date(2026, 1, 0) = jour 0 de février = dernier jour de janvier = 31.';
+        fb.className = 'feedback correct';
+      } else {
+        fb.textContent = '❌ Réessaie. Le jour 0 de février = le dernier jour du mois précédent (janvier).';
+        fb.className = 'feedback wrong';
+      }
+    }
+  </script>
+
+</body>
+</html>

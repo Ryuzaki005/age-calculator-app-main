@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Référence : Lire des conditions en JavaScript</title>
+  <style>
+    body {
+      font-family: Georgia, serif;
+      max-width: 700px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.7;
+      color: #333;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 0.5rem; }
+    h2 { font-size: 1.2rem; margin-top: 2rem; color: #555; }
+    .rule {
+      background: #f5f5f5;
+      border-left: 4px solid hsl(259, 100%, 65%);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+      font-style: italic;
+    }
+    table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+    th, td { border: 1px solid #ddd; padding: 0.5rem 0.75rem; text-align: center; }
+    th { background: #f5f5f5; }
+    .meta { font-size: 0.85rem; color: #999; margin-bottom: 2rem; }
+    a { color: hsl(259, 100%, 65%); }
+  </style>
+</head>
+<body>
+  <h1>Lire des conditions en JavaScript</h1>
+  <p class="meta">Référence rapide &middot; <a href="../MISSION.md">Retour à la mission</a></p>
+
+  <div class="rule">
+    Le OU (<code>||</code>) dit : "est-ce qu'au moins l'un des deux est vrai ?"<br>
+    Le ET (<code>&amp;&amp;</code>) dit : "est-ce que les deux sont vrais ?"
+  </div>
+
+  <h2>Table de vérité — OU (||)</h2>
+  <table>
+    <tr><th>Premier</th><th>Deuxième</th><th>Résultat</th></tr>
+    <tr><td>faux</td><td>faux</td><td><strong>faux</strong></td></tr>
+    <tr><td>faux</td><td>vrai</td><td><strong>vrai</strong></td></tr>
+    <tr><td>vrai</td><td>faux</td><td><strong>vrai</strong></td></tr>
+    <tr><td>vrai</td><td>vrai</td><td><strong>vrai</strong></td></tr>
+  </table>
+
+  <h2>Table de vérité — ET (&amp;&amp;)</h2>
+  <table>
+    <tr><th>Premier</th><th>Deuxième</th><th>Résultat</th></tr>
+    <tr><td>faux</td><td>faux</td><td><strong>faux</strong></td></tr>
+    <tr><td>faux</td><td>vrai</td><td><strong>faux</strong></td></tr>
+    <tr><td>vrai</td><td>faux</td><td><strong>faux</strong></td></tr>
+    <tr><td>vrai</td><td>vrai</td><td><strong>vrai</strong></td></tr>
+  </table>
+
+  <h2>Lire une condition complexe</h2>
+  <p><strong>Méthode :</strong></p>
+  <ol>
+    <li>Trouvez l'opération la plus profonde (entre parenthèces).</li>
+    <li>Évaluez-la. Obtenez "vrai" ou "faux".</li>
+    <li>Remplacez toute cette opération par son résultat dans l'expression plus grande.</li>
+    <li>Repeat.</li>
+  </ol>
+
+  <div class="rule">
+    Anatomie : une condition composée = deux parties reliées par un opérateur.<br>
+    Résolvez la partie la plus profonde d'abord, puis remplacez-la par son résultat (vrai/faux).
+  </div>
+
+  <h2>parseInt — le 10</h2>
+  <div class="rule">
+    Le 10 dans <code>parseInt("24", 10)</code> signifie "base 10" (décimale).<br>
+    C'est une mesure de sécurité. Dans les navigateurs modernes, sans le 10, le résultat est identique.
+  </div>
+
+  <h2>Équivalences du quotidien</h2>
+  <table>
+    <tr><th>Code</th><th>Equivalent</th></tr>
+    <tr><td><code>A || B</code></td><td>Porte ouverte : si au moins une est ouverte, vous passez</td></tr>
+    <tr><td><code>A &amp;&amp; B</code></td><td>Double verrou : les deux serrures doivent être ouvertes</td></tr>
+    <tr><td><code>!A</code></td><td>Le miroir : inverse la valeur (vrai→faux, faux→vrai)</td></tr>
+  </table>
+
+  <p style="margin-top: 2rem; font-size: 0.85rem; color: #999;">
+    Questions ? Demande à ton agent — c'est ton prof.
+  </p>
+</body>
+</html>
